@@ -1,0 +1,20 @@
+name: Publish builds
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update publish marker
+        run: |
+          mkdir -p dist
+          date -u +%Y-%m-%dT%H:%M:%SZ > dist/last-publish.txt
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore: scheduled marker'
+          file_pattern: 'dist/last-publish.txt'
